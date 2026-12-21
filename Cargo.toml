@@ -11,10 +11,15 @@ categories = ["multimedia::audio", "science", "mathematics"]
 
 [features]
 default = ["std"]
-std = ["nova-sonometry/std", "thiserror/std"]
+std = ["nova-sonometry/std", "thiserror/std", "serde?/std"]
 libm = ["dep:libm", "nova-sonometry/libm"]
+serde = ["dep:serde", "nova-sonometry/serde"]
 
 [dependencies]
 libm = { version = "0.2", optional = true }
 thiserror = { version = "2", default-features = false }
-nova-sonometry = { git = "https://github.com/timblechmann/nova-sonometry-rs", rev = "a4ef7137af8d573c94f1c961a561f8347d4972ba", default-features = false }
+serde = { version = "1.0", optional = true, default-features = false, features = ["derive"] }
+nova-sonometry = { git = "https://github.com/timblechmann/nova-sonometry-rs", rev = "7021cc75c3b2dcbb00841b2cdf7fbd87237268ba", default-features = false }
+
+[dev-dependencies]
+serde_json = "1.0"

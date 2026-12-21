@@ -8,27 +8,66 @@ on:
 env:
   CARGO_TERM_COLOR: always
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  stable:
+  fmt:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
         with:
-          components: rustfmt, clippy
-      - uses: Swatinem/rust-cache@v2
+          components: rustfmt
       - run: cargo fmt --check
-      - run: |
-          for f in std libm std,libm; do
-            cargo clippy --no-default-features --features "$f" --all-targets --tests -- -D warnings
-            cargo test --no-default-features --features "$f"
-          done
+
+  test:
+    name: stable · std:${{ matrix.std }} libm:${{ matrix.libm }} serde:${{ matrix.serde }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        std: [true, false]
+        libm: [true, false]
+        serde: [true, false]
+        # Exactly one of std/libm: both selects std paths and leaves libm unused.
+        exclude:
+          - { std: false, libm: false }
+          - { std: true, libm: true }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: stable-${{ matrix.std }}-${{ matrix.libm }}-${{ matrix.serde }}
+      - name: Compose features
+        env:
+          STD: ${{ matrix.std }}
+          LIBM: ${{ matrix.libm }}
+          SERDE: ${{ matrix.serde }}
+        run: |
+          features=()
+          if [ "$STD" = "true" ]; then features+=(std); fi
+          if [ "$LIBM" = "true" ]; then features+=(libm); fi
+          if [ "$SERDE" = "true" ]; then features+=(serde); fi
+          joined=$(IFS=,; echo "${features[*]}")
+          echo "FEATURES=$joined" >> "$GITHUB_ENV"
+      - name: Clippy
+        run: cargo clippy --no-default-features --features "$FEATURES" --all-targets --tests -- -D warnings
+      - name: Test
+        run: cargo test --no-default-features --features "$FEATURES"
 
   msrv:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@1.90
       - uses: Swatinem/rust-cache@v2
       - run: cargo test
       - run: cargo test --no-default-features --features libm
+      - run: cargo test --features serde
+      - run: cargo test --no-default-features --features libm,serde

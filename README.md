@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | `std` | yes | Uses standard library float math |
 | `libm` | no | Enables `no_std` math via `libm` (enable with `--no-default-features`) |
+| `serde` | no | `Serialize`/`Deserialize` for `Phon`/`Spl` in transparent scalar form; forwards `nova-sonometry/serde` |
 
 One of `std` or `libm` must be enabled. Both are forwarded to `nova-sonometry`.
 
@@ -22,7 +23,7 @@ Pure-tone contours for frontal free-field listening by otologically normal liste
 - `threshold(frequency) -> Result<Spl<T>, Error>`: hearing threshold `T_f`. This is a separate contour and is **not** labelled the 0 phon contour.
 - `preferred_frequencies::<T>() -> [Frequency<T>; 29]`: the ISO 266 frequencies tabulated by the standard (20 Hz–12.5 kHz).
 
-Units: `Phon<T>` (loudness level) and `Spl<T>` (dB SPL re 20 µPa) are transparent newtypes with `new`/`get`. `Spl::to_decibel()` / `Spl::from_decibel()` preserve the numeric value; the caller asserts the dB SPL context (never dBFS).
+Units: `Phon<T>` (loudness level) and `Spl<T>` (dB SPL re 20 µPa) are transparent newtypes with `new`/`get`. `Spl::to_decibel()` / `Spl::from_decibel()` preserve the numeric value; the caller asserts the dB SPL context (never dBFS). With the `serde` feature both serialize transparently as the bare inner number.
 
 Validity, enforced with errors rather than extrapolation or clamping:
 
