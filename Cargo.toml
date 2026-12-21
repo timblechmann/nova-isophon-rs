@@ -1,0 +1,20 @@
+[package]
+name = "nova-isophon"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+description = "ISO 226:2023 equal-loudness contours and ITU-R BS.1770-5 K-weighting response"
+license = "MIT"
+readme = "README.md"
+keywords = ["audio", "dsp", "no_std", "loudness", "psychoacoustics"]
+categories = ["multimedia::audio", "science", "mathematics"]
+
+[features]
+default = ["std"]
+std = ["nova-sonometry/std", "thiserror/std"]
+libm = ["dep:libm", "nova-sonometry/libm"]
+
+[dependencies]
+libm = { version = "0.2", optional = true }
+thiserror = { version = "2", default-features = false }
+nova-sonometry = { git = "https://github.com/timblechmann/nova-sonometry-rs", rev = "a4ef7137af8d573c94f1c961a561f8347d4972ba", default-features = false }
