@@ -2,9 +2,7 @@
 //!
 //! Raw gain from the published Annex 1 coefficients: no LKFS offset, no 1 kHz normalization. DC is −∞ dB.
 
-use core::f64::consts::TAU;
-
-use nova_sonometry::{Decibel, Frequency, UnitScalar};
+use nova_sonometry::{Decibel, Frequency, SampleRate, UnitScalar};
 
 use crate::error::Error;
 use crate::scalar::{LookupScalar, cos, sin};
@@ -36,7 +34,9 @@ pub fn response<T: LookupScalar>(frequency: Frequency<T>) -> Result<Decibel<T>, 
     if freq_hz == 0.0 {
         return Ok(Decibel::new(T::from_f64(f64::NEG_INFINITY)));
     }
-    let omega = TAU * freq_hz / REFERENCE_SAMPLE_RATE_HZ;
+    let omega = Frequency::hertz(freq_hz)
+        .to_radians_per_sample(SampleRate::new(Frequency::hertz(REFERENCE_SAMPLE_RATE_HZ)))
+        .get();
     let gain_db = 10.0
         * (stage_log10_magnitude_sq(STAGE_1, omega)? + stage_log10_magnitude_sq(STAGE_2, omega)?);
     if !gain_db.is_finite() {
